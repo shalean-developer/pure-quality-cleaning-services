@@ -7,7 +7,7 @@ menu.onclick=()=>toggle(!links.classList.contains('open'));
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape' && links.classList.contains('open')) {toggle(false); menu.focus();}
 });
-const form=document.querySelector('form');
+const form=document.querySelector('form[data-phone]');
 if(form){
   const params=new URLSearchParams(location.search), fields=form.elements;
   const choice=params.get('service');
@@ -34,3 +34,8 @@ if(form){
     };
   };
 }
+const matchForm=document.querySelector('#match');
+if(matchForm)matchForm.onsubmit=event=>{
+  event.preventDefault();
+  location.href='services/#clean'+document.querySelector('#goal').value;
+};

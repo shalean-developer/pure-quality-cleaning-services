@@ -10,7 +10,7 @@ out=Path('dist')
 for path in out.rglob('index.html'):
     s=path.read_text().replace('<head>','<head><meta name="robots" content="noindex,nofollow">')
     if path.parent.name=='contact':
-        s=s.replace('Choose a clean and describe your space. You can review your request before sharing it.','Send your enquiry through FaraiOS or call Pure Quality. You can also prepare a summary below to paste into your enquiry.').replace('</p></div></section>',f'</p><div class="actions"><a class="btn" href="{enquiry}">Send an enquiry →</a><a class="outline" href="tel:0603375800">060 337 5800</a></div></div></section>',1).replace('Direct enquiries are not connected yet. Copy this request to share with Pure Quality.', 'Copy your request, then paste it into the FaraiOS enquiry form.').replace('<a id="send"',f'<a class="btn" href="{enquiry}">Open enquiry form →</a><a id="send"')
+        s=s.replace('Choose a clean and describe your space. You can review your request before sharing it.','Send your enquiry through FaraiOS or call Pure Quality. You can also prepare a summary below to paste into your enquiry.').replace('</p><a class="under" href="tel:0603375800">Call 060 337 5800</a></div></section>',f'</p><div class="actions"><a class="btn" href="{enquiry}">Send an enquiry →</a><a class="outline" href="tel:0603375800">060 337 5800</a></div></div></section>',1).replace('Direct enquiries are not connected yet. Copy this request to share with Pure Quality.', 'Copy your request, then paste it into the FaraiOS enquiry form.').replace('<a id="send"',f'<a class="btn" href="{enquiry}">Open enquiry form →</a><a id="send"')
     path.write_text(s)
 subprocess.run([sys.executable,'check.py'],check=True)
 with ZipFile('../pure-quality-dev.zip','w',ZIP_DEFLATED) as z:
