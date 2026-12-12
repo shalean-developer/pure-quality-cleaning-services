@@ -1,19 +1,17 @@
-// Keep the native action, field names, validation and session token together.
 (async () => {
   const slot = document.getElementById('contact-form');
-  const url = new URL(slot.querySelector('a').href);
-  if (url.origin !== location.origin) return;
+  const url = new URL('/b/pure-quality-cleaning-services/contact',location.origin);
   const abort = new AbortController();
-  const timer = setTimeout(() => abort.abort(), 10000);
+  const timer = setTimeout(() => abort.abort(), 12000);
   try {
-    const response = await fetch(url, {credentials:'same-origin',cache:'no-store',redirect:'error',signal:abort.signal});
+    const response = await fetch(url, {headers:{'X-Pure-Quality-Form':'native'},credentials:'same-origin',cache:'no-store',redirect:'error',signal:abort.signal});
     if (!response.ok) return;
     const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
     const form = doc.querySelector('#enquire form');
-    if (!form || form.method !== 'post' || form.action !== url.origin + url.pathname + '#enquire') return;
+    if (!form || form.method !== 'post' || form.action !== url.href + '#enquire') return;
     form.querySelector('button').classList.add('btn');
     slot.replaceChildren(form);
   } catch {
-    // The direct link stays available when the network or JavaScript is unavailable.
+    // Leave the direct email option in place.
   } finally {clearTimeout(timer);}
 })();
