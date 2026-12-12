@@ -1,0 +1,31 @@
+.reach{background:linear-gradient(110deg,#effbf8,#f7fbfb);padding:clamp(40px,5vw,82px) 0}
+.contact-grid{display:grid;grid-template-columns:.86fr 1.14fr;gap:7%;align-items:start}
+.contact-info{padding:32px 0}
+.contact-info h1{font-size:clamp(46px,5.3vw,80px)}
+.contact-info p{font-size:18px;max-width:440px}
+.channels{display:grid;gap:22px;margin:32px 0 20px}
+.channels a{display:flex;align-items:center;gap:16px;width:fit-content;max-width:100%}
+.channels i{margin:0;width:48px;height:48px;flex:none;border-radius:50%}
+.channels svg{width:23px;height:23px}
+.channels span{font-size:14px;color:#486074;min-width:0}
+.channels strong{display:block;color:var(--ink);margin:0;font-size:clamp(16px,1.35vw,20px);overflow-wrap:anywhere}
+.channels a:hover strong{color:var(--green)}
+.contact-card{background:white;border:1px solid #d9eeea;border-radius:26px;padding:clamp(24px,3vw,46px);box-shadow:0 16px 55px #1037460d;scroll-margin-top:100px;min-width:0}
+.contact-card h2{font-size:clamp(30px,2.7vw,42px)}
+.contact-card p{line-height:1.5}
+#contact-form{margin-top:24px}
+#contact-form form{display:block}
+#contact-form .spam-field{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.enquiry-fields{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.enquiry-fields>*{min-width:0}
+.enquiry-wide{grid-column:1/-1}
+.contact-card label{font-size:15px}
+.contact-card input,.contact-card textarea{padding:10px 12px;font-weight:400;border-color:#b5cccf}
+.contact-card small{line-height:1.4;text-transform:none;letter-spacing:0;font-size:13px;font-weight:400;color:#486074}
+.contact-card .enquiry-privacy{font-size:13px;margin:14px 0 20px}
+.contact-card p a{color:#006c61;text-decoration:underline}
+.contact-card .btn{white-space:normal;max-width:100%;justify-content:center}
+.contact-card button.btn{width:100%}
+.contact-card button svg{display:none}
+@media(max-width:900px){.contact-grid{grid-template-columns:100%;gap:28px}.contact-info{padding:0}.contact-info p{max-width:650px}.channels{gap:16px}.contact-card{scroll-margin-top:24px}}
+@media(max-width:590px){.enquiry-fields{grid-template-columns:100%}.channels a{gap:12px}.contact-card{padding:22px 18px}}

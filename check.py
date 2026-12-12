@@ -20,6 +20,6 @@ for page in pages:
         if target.is_dir():target=target/'index.html'
         assert target.is_file(),target
         if u.fragment:assert f'id="{u.fragment}"' in target.read_text()
-assert len(pages)==len(titles)==len(descriptions)==len(urls)==5
+assert len(pages)==len(titles)==len(descriptions)==len(urls)==6
 assert urls=={e.text for e in ET.parse('dist/sitemap.xml').findall('.//{*}loc')}
-print('Five pages passed link, anchor, metadata, structured data and sitemap checks.')
+print('Six pages passed link, anchor, metadata, structured data and sitemap checks.')
