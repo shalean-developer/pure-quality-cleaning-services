@@ -14,11 +14,20 @@ if(form){
   if (/^[0-3]$/.test(choice)) fields.service.selectedIndex=Number(choice);
   if(params.has('area')) fields.area.focus();
   fields.day.min=new Date().toLocaleDateString('sv-SE',{timeZone:'Africa/Johannesburg'});
-  const result=document.querySelector('#result'), copy=document.querySelector('#copy');
-  form.oninput=()=>{result.hidden=true; copy.textContent='Copy request'};
+  const result=document.querySelector('#result'), copy=document.querySelector('#copy'), next=document.querySelector('#continue');
+  const required=[fields.area,fields.namedItem('size')];
+  form.oninput=()=>{result.hidden=true; required.forEach(f=>f.setCustomValidity('')); copy.textContent='Copy request'};
   form.onsubmit=e=>{
     e.preventDefault();
-    const request=['Hello Pure Quality, please confirm availability and pricing.',fields.service.value,fields.area.value,fields.namedItem('size').value,fields.day.value,fields.notes.value].filter(Boolean).join('\n');
+    // "required" accepts spaces, so check the trimmed value too.
+    const blank=required.find(f=>!f.value.trim());
+    if(blank){blank.setCustomValidity('Please fill in this field.');blank.reportValidity();return;}
+    const request=['Hello Pure Quality, please confirm availability and pricing.',...[
+      ['Service',fields.service.value],['Area',fields.area.value],['Property size',fields.namedItem('size').value],
+      ['Preferred date',fields.day.value],['Priorities',fields.notes.value]
+    ].filter(([,value])=>value.trim()).map(([label,value])=>label+': '+value.trim())].join('\n');
+    // Hand the draft to the enquiry form in this tab only. Never put it in the URL.
+    if(next)next.onclick=()=>{try{sessionStorage.setItem('pq-quote',request)}catch{}};
     result.querySelector('pre').textContent=request;
     const send=document.querySelector('#send');
     if(form.dataset.phone){
@@ -27,10 +36,10 @@ if(form){
     }
     result.hidden=false;
     result.scrollIntoView({block:'center'});
-    copy.focus();
+    result.focus({preventScroll:true});
     copy.onclick=async()=>{
       try{await navigator.clipboard.writeText(request);copy.textContent='Copied'}
-      catch{window.getSelection().selectAllChildren(result.querySelector('pre'));copy.textContent='Select Copy'}
+      catch{window.getSelection().selectAllChildren(result.querySelector('pre'));copy.textContent='Selected. Now copy it'}
     };
   };
 }

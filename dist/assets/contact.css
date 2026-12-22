@@ -29,3 +29,4 @@
 .contact-card button svg{display:none}
 @media(max-width:900px){.contact-grid{grid-template-columns:100%;gap:28px}.contact-info{padding:0}.contact-info p{max-width:650px}.channels{gap:16px}.contact-card{scroll-margin-top:24px}}
 @media(max-width:590px){.enquiry-fields{grid-template-columns:100%}.channels a{gap:12px}.contact-card{padding:22px 18px}}
+#contact-form form>small{margin:-4px 0 16px}
