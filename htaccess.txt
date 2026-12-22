@@ -1,0 +1,18 @@
+# For cPanel, Plesk and other Apache hosting. Cloudflare Pages and Netlify use _headers.
+ErrorDocument 404 {mount}404.html
+# Send /services to /services/ and so on, whatever the host does by default.
+RewriteEngine On
+RewriteOptions AllowNoSlash
+RewriteRule ^({slugs})$ {mount}$1/ [R=301,L]
+<IfModule mod_headers.c>
+Header set X-Content-Type-Options "nosniff"
+Header set Referrer-Policy "strict-origin-when-cross-origin"
+Header set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+<FilesMatch "\.html$">
+Header set Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+Header set Cache-Control "no-cache"
+</FilesMatch>
+<FilesMatch "\.(css|js|svg|webp|jpg)$">
+Header set Cache-Control "public, max-age=3600"
+</FilesMatch>
+</IfModule>
