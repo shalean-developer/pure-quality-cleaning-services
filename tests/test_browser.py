@@ -1,9 +1,9 @@
-"""Serve dist from Apache at the domain root, with its .htaccess, and drive it in Chromium.
+"""Serve dist from Apache at the path it was built for, with its .htaccess, and drive it in Chromium.
 
 Needs apache2 (headers module), playwright and, optionally, AXE_PATH pointing at
 axe.min.js for the accessibility checks. Run: python3 tests/test_browser.py
 """
-import os,shutil,subprocess,sys,tempfile,time,unittest,urllib.request,urllib.error
+import os,re,shutil,subprocess,sys,tempfile,time,unittest,urllib.request,urllib.error
 from pathlib import Path
 from urllib.parse import urlsplit,parse_qs
 from playwright.sync_api import sync_playwright
@@ -11,7 +11,8 @@ ROOT=Path(__file__).resolve().parent.parent
 MODS='/usr/lib/apache2/modules'
 PORT=8137
 HOST=f'http://localhost:{PORT}'
-BASE=HOST+'/'
+MOUNT=urlsplit(re.search('canonical" href="(.*?)"',(ROOT/'dist/index.html').read_text())[1]).path
+BASE=HOST+MOUNT
 PAGES=['','services/','how-it-works/','areas/','contact/','quote/','privacy/']
 WIDTHS=[320,390,768,1024,1440]
 def get(url):
@@ -21,9 +22,9 @@ class Site(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp=Path(tempfile.mkdtemp());cls.tmp.chmod(0o755)
-        web=cls.tmp/'web';shutil.copytree(ROOT/'dist',web)
+        web=cls.tmp/'web';shutil.copytree(ROOT/'dist',web/MOUNT.strip('/'),dirs_exist_ok=True)
         conf=cls.tmp/'httpd.conf'
-        mods=['mpm_prefork','authz_core','dir','mime','headers']
+        mods=['mpm_prefork','authz_core','dir','mime','rewrite','headers']
         conf.write_text('\n'.join(f'LoadModule {m}_module {MODS}/mod_{m}.so' for m in mods)+f'''
 ServerName localhost
 Listen {PORT}
@@ -140,7 +141,9 @@ AllowOverride All
         r=get(BASE+'no/such/page');self.assertEqual(r.status,404);self.assertIn(b'We can',r.read())
         r=get(BASE+'services/')
         self.assertEqual(r.headers['X-Content-Type-Options'],'nosniff');self.assertIn("form-action 'self'",r.headers['Content-Security-Policy'])
-        self.assertEqual(get(BASE+'robots.txt').status,200)
+        for path in PAGES[1:]:self.assertEqual(get(BASE+path.rstrip('/')).url,BASE+path)
+        self.assertEqual(get(BASE+'services?x=1').url,BASE+'services/?x=1')
+        self.assertEqual(get(BASE+'robots.txt').status,200 if MOUNT=='/' else 404)
     @unittest.skipUnless(os.getenv('AXE_PATH'),'set AXE_PATH to run axe')
     def test_accessibility(self):
         # bypass_csp is for the test tool only. The other tests run with the real policy.

@@ -1,5 +1,9 @@
 # For cPanel, Plesk and other Apache hosting. Cloudflare Pages and Netlify use _headers.
-ErrorDocument 404 /404.html
+ErrorDocument 404 /b/pure-quality-cleaning-services/404.html
+# Send /services to /services/ and so on, whatever the host does by default.
+RewriteEngine On
+RewriteOptions AllowNoSlash
+RewriteRule ^(services|how-it-works|areas|contact|quote|privacy)$ /b/pure-quality-cleaning-services/$1/ [R=301,L]
 <IfModule mod_headers.c>
 Header set X-Content-Type-Options "nosniff"
 Header set Referrer-Policy "strict-origin-when-cross-origin"

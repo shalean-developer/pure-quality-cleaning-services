@@ -1,19 +1,21 @@
 from pathlib import Path
 import json, os, re
 from html import escape
+from urllib.parse import urlsplit
 out=Path('dist')
 brand='Pure Quality Cleaning Services'
 # Business details. Change them here and every page follows.
-domain=''  # The site's own address once it has one, such as 'https://www.example.co.za'.
+address='https://www.faraios.com/b/pure-quality-cleaning-services'  # Change this when the site gets its own domain.
 phone_shown='060 337 5800'
 phone='27603375800'  # Used for calls and WhatsApp. Country code, digits only.
 email='pamellachaitezvi@gmail.com'
-whatsapp=True  # Set to False if the number above is not on WhatsApp.
+whatsapp=True
 tel='+'+phone
 assert re.fullmatch('[1-9][0-9]{8,14}',phone)
-# Search engines need full addresses, so canonical links and the sitemap wait for a domain.
-base=os.getenv('SITE_URL',domain).rstrip('/')
-assert not base or re.fullmatch('https://[^/]+',base),'Use https:// and the domain only'
+base=os.getenv('SITE_URL',address).rstrip('/')
+assert base.startswith('https://')
+mount=urlsplit(base).path+'/'  # '/' on its own domain, or the folder the site sits in.
+noindex=os.getenv('NOINDEX')=='1'  # For test copies.
 areas=escape(os.getenv('SERVICE_AREAS','Woodstock, Cape Town'))
 pages=[
 ('','Home','Cleaning Services in Woodstock, Cape Town | Pure Quality','Find cleaning services in Woodstock, Cape Town. Compare house cleaning, deep cleans, move-in and move-out cleans and office cleaning. Plan your visit.'),
@@ -73,7 +75,7 @@ privacy=intro('Privacy','Your details, in plain terms.','What happens to the inf
 <h2>Services you use to reach us</h2><p>Messages travel through {"WhatsApp or your email provider" if whatsapp else "your email provider"}, which handles them under its own privacy terms.</p>
 <h2>Your choices</h2><p>You can ask what we hold about you, ask us to correct it or ask us to delete it. Call <a class="under" href="tel:{tel}">{phone_shown}</a> or email <a class="under" href="mailto:{email}">{email}</a>. If we do not resolve a concern, you can contact South Africa’s <a class="under" href="https://inforegulator.org.za/">Information Regulator</a>.</p></section>'''
 org={'@type':'LocalBusiness','name':brand,'telephone':tel,'email':email,'areaServed':'Woodstock, Cape Town'}
-if base:org.update({'@id':base+'/#business','url':base+'/','image':base+'/assets/share.jpg','logo':base+'/assets/mark.svg'})
+org.update({'@id':base+'/#business','url':base+'/','image':base+'/assets/share.jpg','logo':base+'/assets/mark.svg'})
 
 def page(body,idx,title,desc,path,prefix,data=None):
  """Wrap page content in the shared head, header and footer. prefix points at the site root."""
@@ -82,10 +84,10 @@ def page(body,idx,title,desc,path,prefix,data=None):
  # Relative links and assets are written from the site root; point them there.
  if prefix!='./':html=re.sub('((?:src|href)=")(?!https:|tel:|mailto:|#|/)(?:\\./)?',lambda m:m[1]+prefix,html)
  meta=''
- if data is None:meta='<meta name="robots" content="noindex">'
- else:
-  meta=f'''<meta property="og:site_name" content="{brand}"><meta property="og:locale" content="en_ZA"><meta property="og:title" content="{escape(title)}"><meta property="og:description" content="{escape(desc)}"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">'''
-  if base:meta+=f'''<link rel="canonical" href="{base+path}"><meta property="og:url" content="{base+path}"><meta property="og:image" content="{base}/assets/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Cleaner wiping a sunlit kitchen counter">'''
+ if data is None or noindex:meta='<meta name="robots" content="noindex">'
+ if data is not None:
+  meta+=f'''<meta property="og:site_name" content="{brand}"><meta property="og:locale" content="en_ZA"><meta property="og:title" content="{escape(title)}"><meta property="og:description" content="{escape(desc)}"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">'''
+  meta+=f'''<link rel="canonical" href="{base+path}"><meta property="og:url" content="{base+path}"><meta property="og:image" content="{base}/assets/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Cleaner wiping a sunlit kitchen counter">'''
   meta+=f'<script type="application/ld+json">{json.dumps(data)}</script>'
  extra=f'<link rel="stylesheet" href="{prefix}assets/contact.css">' if idx==4 else ''
  return f'''<!doctype html><html lang="en-ZA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{escape(title)}</title><meta name="description" content="{escape(desc)}"><meta name="theme-color" content="#007e73">{meta}<link rel="icon" href="{prefix}assets/mark.svg"><link rel="stylesheet" href="{prefix}assets/site.css">{extra}<script defer src="{prefix}assets/site.js"></script></head><body>{html}</body></html>'''
@@ -96,15 +98,16 @@ for idx,(slug,name,title,desc) in enumerate(pages):
  if idx<4:body+=f'<aside aria-label="Get a quote"><h2>Ready for a fresh start?</h2>{btn()}</aside>'
  data={'@context':'https://schema.org','@type':'ContactPage' if idx==4 else 'WebPage','name':title,'description':desc,'inLanguage':'en-ZA','about':org}
  if idx==1:data['mainEntity']=[{'@type':'Service','name':n,'areaServed':'Woodstock, Cape Town','description':d,'provider':{'@type':'LocalBusiness','name':brand}} for n,_,d in services]
- if base:
-  data.update({'url':base+path,'isPartOf':{'@type':'WebSite','name':brand,'url':base+'/'}})
-  if idx:data['breadcrumb']={'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'Home','item':base+'/'},{'@type':'ListItem','position':2,'name':name,'item':base+path}]}
+ data.update({'url':base+path,'isPartOf':{'@type':'WebSite','name':brand,'url':base+'/'}})
+ if idx:data['breadcrumb']={'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'Home','item':base+'/'},{'@type':'ListItem','position':2,'name':name,'item':base+path}]}
  dest=out/slug
  dest.mkdir(exist_ok=True)
  (dest/'index.html').write_text(page(body,idx,title,desc,path,'../' if slug else './',data))
 missing=intro('Page not found','We can’t find that page.','The link may be old or mistyped. Head back to the homepage, or call us and we’ll help.')+f'<section class="wrap narrow"><div class="actions">{btn("Go to the homepage","./")}<a class="outline" href="tel:{tel}">Call {phone_shown}</a></div></section>'
-# The 404 page answers at any depth, so its links start at the domain root.
-(out/'404.html').write_text(page(missing,None,'Page not found | Pure Quality Cleaning Services','This page could not be found.','','/'))
-(out/'robots.txt').write_text('User-agent: *\nAllow: /\n'+(f'\nSitemap: {base}/sitemap.xml\n' if base else ''))
-if base:(out/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+base+'/'+(s+'/' if s else '')+'</loc></url>' for s,*_ in pages)+'</urlset>')
-else:(out/'sitemap.xml').unlink(missing_ok=True)
+# The 404 page answers at any depth, so its links start at the site's full path.
+(out/'404.html').write_text(page(missing,None,'Page not found | Pure Quality Cleaning Services','This page could not be found.','',mount))
+# Search engines only read robots.txt at the top of a domain.
+if mount=='/':(out/'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {base}/sitemap.xml\n')
+else:(out/'robots.txt').unlink(missing_ok=True)
+(out/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+base+'/'+(s+'/' if s else '')+'</loc></url>' for s,*_ in pages)+'</urlset>')
+(out/'.htaccess').write_text(Path('htaccess.txt').read_text().replace('{mount}',mount).replace('{slugs}','|'.join(s for s,*_ in pages if s)))

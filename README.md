@@ -21,7 +21,7 @@ Set `AXE_PATH` to `axe.min.js` to include the accessibility checks in the browse
 
 | What | Where |
 | --- | --- |
-| Domain, phone number, email, WhatsApp on or off | the top of `build.py` |
+| Site address, phone number, email, WhatsApp on or off | the top of `build.py` |
 | Services, page titles, questions, privacy text | `build.py` |
 | Homepage sections | `sections.html` |
 | Contact page | `contact.html` |
@@ -29,15 +29,30 @@ Set `AXE_PATH` to `axe.min.js` to include the accessibility checks in the browse
 
 Do not edit the HTML files in `dist`. Run `python3 build.py` and commit the result.
 
-## Set the domain
+## Site address
 
-Set `domain` at the top of `build.py` once the business has one, then rebuild. This adds the canonical links, social sharing image and `sitemap.xml`, which all need a full address.
+The site is currently built for `https://www.faraios.com/b/pure-quality-cleaning-services`. It is a plain folder of files there and does not use the FaraiOS app.
 
-The site expects to sit at the root of its domain, not in a subfolder.
+To move to its own domain, change `address` at the top of `build.py` to `https://www.example.co.za`, run `python3 build.py`, and upload `dist` to the new site. Redirect the old folder to the new domain so that visitors and search rankings follow.
+
+For a test copy that search engines ignore:
+
+```bash
+SITE_URL=https://www.dev.faraios.com/b/pure-quality-cleaning-services NOINDEX=1 python3 build.py
+```
+
+Run `python3 build.py` again afterwards, so that `dist` holds the live version.
 
 ## Deploy
 
-**Cloudflare Pages or Netlify**
+**Current address, in Plesk**
+
+1. Download a copy of `public/b/pure-quality-cleaning-services`, then delete that folder.
+2. Upload the contents of `dist` to a new folder with the same name. Include the hidden `.htaccess` file.
+3. Open every page, then send one real WhatsApp message and one email from a phone.
+4. Submit the site's `sitemap.xml` address in Google Search Console.
+
+**Its own domain, on Cloudflare Pages or Netlify**
 
 1. Create a project from this repository. Leave the build command empty and set the output directory to `dist`.
 2. Test the temporary address, including one real WhatsApp message and one email from a phone.
@@ -56,9 +71,6 @@ On Cloudflare Pages or Netlify, choose the previous deployment. On cPanel or Ple
 
 ## Needs business confirmation
 
-- That 060 337 5800 is on WhatsApp. If it is not, set `whatsapp=False` in `build.py`; the forms then use email only.
-- That the email address shown is the one the business wants public.
-- The domain name.
 - The service list, the service area and the wording of the privacy page.
 
 The kitchen images are AI-generated.
