@@ -69,7 +69,7 @@ textarea{min-height:110px}
 .wide{grid-column:1/-1}
 #result{padding:24px;margin-top:24px;border-radius:18px}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
-#result .btn{display:inline-flex;margin:5px}
+#result .btn{white-space:normal;max-width:100%}
 @media(max-width:1000px){
 header nav{display:none;position:absolute;inset:100% -7.47% auto;background:white;padding:25px;box-shadow:0 15px 20px #1232}
 header nav.open{display:flex;flex-direction:column;gap:26px}
@@ -142,3 +142,9 @@ main:focus,#result:focus{outline:none}
 @media(max-width:600px){.legal span{margin-left:0}}
 @media(max-width:380px){aside{padding-inline:4.5%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.card:hover{transform:none}}
+.send{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.note{font-size:14px;margin:0 0 18px}
+.note .under{margin:0}
+.prose h2{font-size:28px;margin:38px 0 0}
+.prose h2:first-child{margin-top:0}
+.prose .under{margin:0}

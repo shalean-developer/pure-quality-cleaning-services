@@ -19,9 +19,11 @@ jobs:
           "$RUNNER_TEMP/venv/bin/playwright" install --with-deps chromium
           npm install --prefix "$RUNNER_TEMP/axe" axe-core@4.10.3
       - name: Build and run the static checks
-        run: python3 dev.py
+        run: |
+          SITE_URL=https://www.example.co.za python3 build.py && python3 check.py
+          python3 build.py && python3 check.py
       - name: Committed pages match the source
         run: git diff --exit-code -- dist
-      - name: Test the production package in Apache and Chromium
+      - name: Test the site in Apache and Chromium
         # Apache starts as root so it can switch to its own user.
         run: sudo AXE_PATH="$RUNNER_TEMP/axe/node_modules/axe-core/axe.min.js" PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" "$RUNNER_TEMP/venv/bin/python" tests/test_browser.py

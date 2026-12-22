@@ -7,41 +7,36 @@ menu.onclick=()=>toggle(!links.classList.contains('open'));
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape' && links.classList.contains('open')) {toggle(false); menu.focus();}
 });
-const form=document.querySelector('form[data-phone]');
+// Both forms write a message on this device. The visitor sends it from WhatsApp or email.
+const form=document.querySelector('form[data-enquiry]');
 if(form){
   const params=new URLSearchParams(location.search), fields=form.elements;
-  const choice=params.get('service');
-  if (/^[0-3]$/.test(choice)) fields.service.selectedIndex=Number(choice);
-  if(params.has('area')) fields.area.focus();
-  fields.day.min=new Date().toLocaleDateString('sv-SE',{timeZone:'Africa/Johannesburg'});
-  const result=document.querySelector('#result'), copy=document.querySelector('#copy'), next=document.querySelector('#continue');
-  const required=[fields.area,fields.namedItem('size')];
-  form.oninput=()=>{result.hidden=true; required.forEach(f=>f.setCustomValidity('')); copy.textContent='Copy request'};
+  const labelled=[...form.querySelectorAll('[data-label]')], required=labelled.filter(f=>f.required);
+  if(fields.service && /^[0-3]$/.test(params.get('service'))) fields.service.selectedIndex=Number(params.get('service'));
+  if(fields.area && params.has('area')) fields.area.focus();
+  if(fields.day) fields.day.min=new Date().toLocaleDateString('sv-SE',{timeZone:'Africa/Johannesburg'});
+  const result=document.querySelector('#result'), copy=document.querySelector('#copy');
+  form.oninput=()=>{result.hidden=true; required.forEach(f=>f.setCustomValidity('')); copy.textContent='Copy message'};
   form.onsubmit=e=>{
     e.preventDefault();
     // "required" accepts spaces, so check the trimmed value too.
     const blank=required.find(f=>!f.value.trim());
     if(blank){blank.setCustomValidity('Please fill in this field.');blank.reportValidity();return;}
-    const request=['Hello Pure Quality, please confirm availability and pricing.',...[
-      ['Service',fields.service.value],['Area',fields.area.value],['Property size',fields.namedItem('size').value],
-      ['Preferred date',fields.day.value],['Priorities',fields.notes.value]
-    ].filter(([,value])=>value.trim()).map(([label,value])=>label+': '+value.trim())].join('\n');
-    // Hand the draft to the enquiry form in this tab only. Never put it in the URL.
-    if(next)next.onclick=()=>{try{sessionStorage.setItem('pq-quote',request)}catch{}};
-    result.querySelector('pre').textContent=request;
-    const send=document.querySelector('#send');
-    if(form.dataset.phone){
-      send.href='https://wa.me/'+form.dataset.phone+'?text='+encodeURIComponent(request);
-      send.hidden=false;
-    }
+    const message=[form.dataset.greeting,'',...labelled.filter(f=>f.value.trim()).map(f=>f.dataset.label+': '+f.value.trim())].join('\n');
+    result.querySelector('pre').textContent=message;
+    const whatsapp=document.querySelector('#send-whatsapp');
+    if(whatsapp) whatsapp.href='https://wa.me/'+form.dataset.phone+'?text='+encodeURIComponent(message);
+    // Email bodies need CRLF line breaks.
+    document.querySelector('#send-email').href='mailto:'+form.dataset.email+'?subject='+encodeURIComponent(form.dataset.subject)+'&body='+encodeURIComponent(message.replace(/\n/g,'\r\n'));
     result.hidden=false;
     result.scrollIntoView({block:'center'});
     result.focus({preventScroll:true});
     copy.onclick=async()=>{
-      try{await navigator.clipboard.writeText(request);copy.textContent='Copied'}
+      try{await navigator.clipboard.writeText(message);copy.textContent='Copied'}
       catch{window.getSelection().selectAllChildren(result.querySelector('pre'));copy.textContent='Selected. Now copy it'}
     };
   };
+  form.querySelector('[type=submit]').disabled=false;
 }
 const matchForm=document.querySelector('#match');
 if(matchForm)matchForm.onsubmit=event=>{
